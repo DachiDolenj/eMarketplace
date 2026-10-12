@@ -2,20 +2,42 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Add New Item - eMarketplace</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post New Item - eMarketplace</title>
+    <link rel="stylesheet" href="/items.css">
 </head>
 <body>
-<h1>Add a New Item</h1>
 
-<form id="newItemForm">
-    <label>Name: <input type="text" name="name" required></label><br><br>
-    <label>Price: <input type="number" name="price" step="0.01" required></label><br><br>
-    <label>Description:<br><textarea name="description" rows="4" cols="50" required></textarea></label><br><br>
-    <label>Photo URL: <input type="url" name="photoUrl" required></label><br><br>
-    <button type="submit">Submit</button>
-</form>
-<br>
-<a href="/items">🔙 Back to items</a>
+<header id="top-bar">
+    <a href="/items" class="brand-logo">
+        <span class="brand-badge">eM</span>
+        <span>eMarketplace</span>
+    </a>
+    <a href="/items" class="view-btn">← Cancel</a>
+</header>
+
+<div class="form-container">
+    <h1>Post an Item</h1>
+    <form id="newItemForm">
+        <div class="form-group">
+            <label for="name">Item Name</label>
+            <input type="text" id="name" name="name" placeholder="e.g. Vintage Leather Jacket" required>
+        </div>
+        <div class="form-group">
+            <label for="price">Price ($)</label>
+            <input type="number" id="price" name="price" step="0.01" min="0.01" placeholder="49.99" required>
+        </div>
+        <div class="form-group">
+            <label for="photoUrl">Photo URL</label>
+            <input type="url" id="photoUrl" name="photoUrl" placeholder="https://example.com/image.jpg" required>
+        </div>
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="4" placeholder="Describe the item condition, specs, etc." required></textarea>
+        </div>
+        <button type="submit" class="btn-primary">Publish Listing</button>
+    </form>
+</div>
 
 <script>
     document.getElementById("newItemForm").addEventListener("submit", async function(e) {
@@ -31,24 +53,22 @@
             });
 
             if (res.ok) {
-                alert("Item added successfully!");
                 window.location.href = "/items";
             } else {
                 const text = await res.text();
                 try {
                     const data = JSON.parse(text);
                     if (data.errors) {
-                        const msgs = data.errors.map(err => err.defaultMessage).join('\n');
-                        alert("Data Error:\n" + msgs);
+                        alert("Validation error:\n" + data.errors.map(err => err.defaultMessage).join('\n'));
                     } else {
-                        alert("Error:\n" + text);
+                        alert(text);
                     }
-                } catch (err) {
-                    alert("Error:\n" + text);
+                } catch {
+                    alert(text);
                 }
             }
-        } catch (error) {
-            alert("Server connection error!");
+        } catch {
+            alert("Could not connect to the server.");
         }
     });
 </script>

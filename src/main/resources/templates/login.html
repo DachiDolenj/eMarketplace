@@ -1,17 +1,41 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log In - eMarketplace</title>
+    <link rel="stylesheet" href="/items.css">
+</head>
 <body>
-<h1>Login</h1>
 
-<form th:action="@{/login}" method="post">
-    <input name="usernameOrEmail" placeholder="Username or Email" required/>
-    <input name="password" placeholder="Password" required/><br/>
-    <button type="submit">Login</button>
-</form>
+<header id="top-bar">
+    <a href="/items" class="brand-logo">
+        <span class="brand-badge">eM</span>
+        <span>eMarketplace</span>
+    </a>
+</header>
 
-<p th:if="${error}" style="color: red;" th:text="${error}"></p>
-<a href="register.html">register</a>
+<div class="form-container">
+    <h1>Log In</h1>
+
+    <div th:if="${error}" class="error-banner" th:text="${error}"></div>
+
+    <form th:action="@{/login}" method="post">
+        <div class="form-group">
+            <label for="usernameOrEmail">Username or Email</label>
+            <input id="usernameOrEmail" name="usernameOrEmail" placeholder="your_username" required/>
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="••••••••" required/>
+        </div>
+        <button type="submit" class="btn-primary">Sign In</button>
+    </form>
+
+    <div class="sub-link">
+        Don't have an account? <a th:href="@{/register}">Register here</a>
+    </div>
+</div>
+
 </body>
 </html>
-
-

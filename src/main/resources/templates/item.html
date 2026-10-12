@@ -1,14 +1,40 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
-    <title th:text="${item.name}">Item Detail</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${item.name} + ' - eMarketplace'">Item Details</title>
+    <link rel="stylesheet" href="/items.css">
 </head>
 <body>
-<h1 th:text="${item.name}"></h1>
-<img th:src="${item.photoUrl}" alt="photo" width="300" height="300"/>
-<p><b>Price:</b> <span th:text="${item.price}"></span></p>
-<p><b>Description:</b> <span th:text="${item.description}"></span></p>
-<p><b>Submission Time:</b> <span th:text="${item.submissionTime}"></span></p>
-<a href="/items">Back to items</a>
+
+<header id="top-bar">
+    <a href="/items" class="brand-logo">
+        <span class="brand-badge">eM</span>
+        <span>eMarketplace</span>
+    </a>
+    <a href="/items" class="view-btn">← Back to listings</a>
+</header>
+
+<main class="content-wrapper">
+    <div class="detail-card">
+        <div class="detail-img-wrap">
+            <img th:src="${item.photoUrl}" th:alt="${item.name}"
+                 onerror="this.onerror=null; this.src='https://placehold.co/600x400/e2e8f0/475569?text=No+Photo';"/>
+        </div>
+        <div class="detail-content">
+            <div class="detail-header">
+                <h1 th:text="${item.name}">Item Name</h1>
+                <span class="detail-price" th:text="'$' + ${#numbers.formatDecimal(item.price, 1, 2)}">$0.00</span>
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; margin-bottom: 24px;"
+               th:text="${item.description}">Description text...</p>
+            <div style="font-size: 0.8rem; color: #94a3b8; border-top: 1px solid var(--border); padding-top: 16px;">
+                Listed on: <span th:text="${item.submissionTime}"></span>
+            </div>
+        </div>
+    </div>
+</main>
+
 </body>
 </html>
