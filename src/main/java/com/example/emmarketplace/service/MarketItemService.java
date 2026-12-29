@@ -47,6 +47,21 @@ public class MarketItemService {
         return repository.save(item);
     }
 
+    public MarketItem updateItem(Long id, MarketItemRequest request, User loggedInUser){
+        MarketItem item = getItem(id);
+
+        if (item.getUser() == null || !item.getUser().getId().equals(loggedInUser.getId())){
+            throw new RuntimeException("You do not have premission to edit someone else's item!");
+        }
+        item.setName(request.getName());
+        item.setPrice(request.getPrice());
+        item.setDescription(request.getDescription());
+        item.setPhotoUrl(request.getPhotoUrl());
+        item.setContactInfo(request.getContactinfo());
+
+        return repository.save(item);
+    }
+
     public Page<MarketItem> getSortedItems(String sortKey, boolean asc, Pageable pageable) {
         Sort sort = Sort.by(asc ? Sort.Direction.ASC : Sort.Direction.DESC, sortKey);
         Pageable sortedPageable = PageRequest.of(

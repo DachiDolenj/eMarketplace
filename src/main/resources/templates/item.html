@@ -19,22 +19,140 @@
 <main class="content-wrapper">
     <div class="detail-card">
         <div class="detail-img-wrap">
-            <img th:src="${item.photoUrl}" th:alt="${item.name}"
+            <img id="detail-img" th:src="${item.photoUrl}" th:alt="${item.name}"
                  onerror="this.onerror=null; this.src='https://placehold.co/600x400/e2e8f0/475569?text=No+Photo';"/>
         </div>
+
         <div class="detail-content">
-            <div class="detail-header">
-                <h1 th:text="${item.name}">Item Name</h1>
-                <span class="detail-price" th:text="'$' + ${#numbers.formatDecimal(item.price, 1, 2)}">$0.00</span>
+            <!-- Author Action Bar (Edit & Delete) -->
+            <div th:if="${session.user != null and item.user != null and session.user.id.equals(item.user.id)}"
+                 class="author-toolbar">
+                <span class="author-tag">You are the author of this listing</span>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn-edit" onclick="openEditModal()">✏️ Edit Listing</button>
+                    <button class="btn-delete-solid" onclick="deleteCurrentItem()">🗑 Delete Listing</button>
+                </div>
             </div>
-            <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; margin-bottom: 24px;"
-               th:text="${item.description}">Description text...</p>
-            <div style="font-size: 0.8rem; color: #94a3b8; border-top: 1px solid var(--border); padding-top: 16px;">
-                Listed on: <span th:text="${item.submissionTime}"></span>
+
+            <div class="detail-header">
+                <h1 id="detail-name" th:text="${item.name}">Item Name</h1>
+                <span class="detail-price" id="detail-price" th:text="'$' + ${#numbers.formatDecimal(item.price, 1, 2)}">$0.00</span>
+            </div>
+
+            <p class="detail-desc" id="detail-description" th:text="${item.description}">Description text...</p>
+
+            <!-- Seller Contact Box -->
+            <div class="contact-box">
+                <div class="contact-title">
+                    <span>📞 Seller & Purchase Inquiries</span>
+                </div>
+                <div class="contact-info" id="detail-contact" th:text="${item.contactInfo != null ? item.contactInfo : 'Contact author through listing'}">
+                    +995 555 123 456
+                </div>
+                <small style="color: var(--text-muted); font-size: 0.8rem; margin-top: 4px; display: block;">
+                    Reach out to the seller above to negotiate or complete your purchase.
+                </small>
+            </div>
+
+            <div class="detail-meta">
+                <span>Seller: <strong th:text="${item.user != null ? '@' + item.user.username : 'Anonymous'}">@user</strong></span>
+                <span>Listed on: <strong th:text="${item.submissionTime}">Time</strong></span>
             </div>
         </div>
     </div>
 </main>
 
+<!-- Edit Listing Modal -->
+<div id="editModal" class="modal-backdrop" style="display: none;">
+    <div class="modal-content">
+        <h2>Edit Item</h2>
+        <form id="editForm">
+            <div class="form-group">
+                <label for="edit-name">Item Name</label>
+                <input type="text" id="edit-name" name="name" th:value="${item.name}" required>
+            </div>
+            <div class="form-group">
+                <label for="edit-price">Price ($)</label>
+                <input type="number" id="edit-price" name="price" step="0.01" min="0.01" th:value="${item.price}" required>
+            </div>
+            <div class="form-group">
+                <label for="edit-photoUrl">Photo URL</label>
+                <input type="url" id="edit-photoUrl" name="photoUrl" th:value="${item.photoUrl}" required>
+            </div>
+            <div class="form-group">
+                <label for="edit-contactInfo">Contact Info</label>
+                <input type="text" id="edit-contactInfo" name="contactInfo" th:value="${item.contactInfo}" required>
+            </div>
+            <div class="form-group">
+                <label for="edit-description">Description</label>
+                <textarea id="edit-description" name="description" rows="4" required th:text="${item.description}"></textarea>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeEditModal()">Cancel</button>
+                <button type="submit" class="btn-primary" style="margin-top: 0; width: auto;">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    const itemId = /*[[${item.id}]]*/ 0;
+
+    function deleteCurrentItem() {
+        if (!confirm("Are you sure you want to permanently delete this listing?")) {
+            return;
+        }
+
+        fetch(`/market/${itemId}`, { method: 'DELETE' })
+            .then(async res => {
+                if (res.ok) {
+                    alert("Item deleted successfully!");
+                    window.location.href = "/items";
+                } else {
+                    const msg = await res.text();
+                    alert("Delete failed: " + msg);
+                }
+            });
+    }
+
+    function openEditModal() {
+        document.getElementById("editModal").style.display = "flex";
+    }
+
+    function closeEditModal() {
+        document.getElementById("editModal").style.display = "none";
+    }
+
+    document.getElementById("editForm").addEventListener("submit", async function(e) {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const updatedData = Object.fromEntries(formData);
+
+        try {
+            const res = await fetch(`/market/${itemId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(updatedData)
+            });
+
+            if (res.ok) {
+                const item = await res.json();
+                document.getElementById("detail-name").innerText = item.name;
+                document.getElementById("detail-price").innerText = `$${Number(item.price).toFixed(2)}`;
+                document.getElementById("detail-description").innerText = item.description;
+                document.getElementById("detail-contact").innerText = item.contactInfo;
+                document.getElementById("detail-img").src = item.photoUrl;
+                closeEditModal();
+                alert("Listing updated successfully!");
+            } else {
+                const err = await res.text();
+                alert("Update failed: " + err);
+            }
+        } catch {
+            alert("Network error updating item.");
+        }
+    });
+</script>
 </body>
 </html>

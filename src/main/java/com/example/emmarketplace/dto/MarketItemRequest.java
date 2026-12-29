@@ -16,13 +16,13 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 public class MarketItemRequest {
 
-    @NotBlank(message = "name in required")
+    @NotBlank(message = "Name in required")
     private String name;
 
-    @Column(name = "submission_time")
+    @Column(name = "Submission_time")
     private LocalDateTime submissionTime;
 
-    @NotNull(message = "price is required")
+    @NotNull(message = "Price is required")
     @DecimalMin(value = "0.0", inclusive = false, message = "price must be positive")
     private BigDecimal price;
 
@@ -32,5 +32,8 @@ public class MarketItemRequest {
     @NotBlank(message = "Photo URL is required")
     @URL(message = "Invalid URL")
     private String photoUrl;
+
+    @NotBlank(message = "Contact information is required")
+    private String contactinfo;
 
 }

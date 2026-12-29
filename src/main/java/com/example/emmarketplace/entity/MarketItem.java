@@ -39,4 +39,7 @@ public class MarketItem {
 
     @NotNull(message = "photoUrl is required")
     private String photoUrl;
+
+    @Column(name = "contact_info", length = 500)
+    private String contactInfo;
 }
