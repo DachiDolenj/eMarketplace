@@ -1,5 +1,7 @@
 # eMarketplace
 
+web link: https://emarketplace-ckso.onrender.com/items
+
 A classifieds-style web marketplace where users can register, log in, and post, browse, and delete items for sale. Built with Java, Spring Boot, and PostgreSQL.
 
 **Live demo:** _add your deployed link here_
